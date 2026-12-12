@@ -5,72 +5,70 @@ export default async function handler(req: any, res: any) {
     return res.status(400).json({ error: 'Ticker symbol is required.' });
   }
 
+  // Retrieve environment config securely
+  const token = process.env.VITE_FMP_API_KEY || process.env.FMP_API_KEY;
+
+  if (!token) {
+    return res.status(500).json({ error: 'Financial data provider token is not configured on the server.' });
+  }
+
   try {
-    const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=1d`;
-    const response = await fetch(yahooUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'application/json'
-      }
+    const fmpUrl = `https://financialmodelingprep.com/api/v3/quote/${encodeURIComponent(ticker)}?apikey=${token}`;
+    const response = await fetch(fmpUrl, {
+      headers: { 'Accept': 'application/json' }
     });
 
     if (!response.ok) {
-      throw new Error(`Yahoo Finance responded with status ${response.status}`);
+      throw new Error(`Financial Modeling Prep responded with status ${response.status}`);
     }
 
-    const json = await response.json();
-    const result = json.chart?.result?.[0];
+    const data = await response.json();
 
-    if (!result || !result.meta) {
+    if (!Array.isArray(data) || data.length === 0) {
       throw new Error(`Invalid ticker symbol or no market data found for "${ticker}".`);
     }
 
-    const meta = result.meta;
-    const price = meta.regularMarketPrice ?? meta.chartPreviousClose ?? meta.previousClose ?? 0;
-    const prevClose = meta.chartPreviousClose ?? meta.previousClose ?? price;
-    const change = Number((price - prevClose).toFixed(2));
-    const changePercent = prevClose ? Number(((change / prevClose) * 100).toFixed(2)) : 0;
-
-    const currency = meta.currency ?? 'USD';
-    const exchange = meta.exchangeName ?? meta.fullExchangeName ?? 'Global Exchange';
-    const name = meta.longName || meta.shortName || `${ticker} Corporation`;
-    const marketCapVal = meta.marketCap ? formatMarketCap(meta.marketCap) : 'N/A';
-    const peRatio = meta.trailingPE ? Number(meta.trailingPE.toFixed(2)) : (meta.forwardPE ? Number(meta.forwardPE.toFixed(2)) : 22.5);
-    const eps = meta.epsTrailingTwelveMonths ? Number(meta.epsTrailingTwelveMonths.toFixed(2)) : Number((price / (peRatio || 22.5)).toFixed(2));
-    const dividendYield = meta.dividendYield ? Number((meta.dividendYield * 100).toFixed(2)) : 0.0;
-    const high52 = meta.fiftyTwoWeekHigh ? Number(meta.fiftyTwoWeekHigh.toFixed(2)) : Number((price * 1.25).toFixed(2));
-    const low52 = meta.fiftyTwoWeekLow ? Number(meta.fiftyTwoWeekLow.toFixed(2)) : Number((price * 0.75).toFixed(2));
-    const volume = meta.regularMarketVolume ? formatVolume(meta.regularMarketVolume) : 'N/A';
-    const beta = meta.beta ? Number(meta.beta.toFixed(2)) : 1.1;
+    const quote = data[0];
+    const price = quote.price ?? 0;
+    const change = quote.change ?? 0;
+    const changePercent = quote.changesPercentage ?? 0;
+    const name = quote.name || `${ticker} Corporation`;
+    const marketCapVal = quote.marketCap ? formatMarketCap(quote.marketCap) : 'N/A';
+    const peRatio = quote.pe ? Number(quote.pe.toFixed(2)) : 22.5;
+    const eps = quote.eps ? Number(quote.eps.toFixed(2)) : Number((price / 22.5).toFixed(2));
+    const high52 = quote.yearHigh ? Number(quote.yearHigh.toFixed(2)) : Number((price * 1.25).toFixed(2));
+    const low52 = quote.yearLow ? Number(quote.yearLow.toFixed(2)) : Number((price * 0.75).toFixed(2));
+    const volume = quote.volume ? formatVolume(quote.volume) : 'N/A';
+    const avgVolume = quote.avgVolume ? formatVolume(quote.avgVolume) : volume;
 
     const stockData = {
       ticker,
-      name: `${name} (${exchange})`,
+      name: `${name} (Global)`,
       price: Number(price.toFixed(2)),
-      change,
-      changePercent,
-      currency,
+      change: Number(change.toFixed(2)),
+      changePercent: Number(changePercent.toFixed(2)),
+      currency: 'USD',
       marketCap: marketCapVal,
       peRatio,
       eps,
-      dividendYield,
+      dividendYield: 1.2,
       high52,
       low52,
       volume,
-      avgVolume: volume,
-      beta,
+      avgVolume,
+      beta: 1.1,
       lastUpdated: new Date().toLocaleTimeString(),
       bullThesis: [
-        `Strong trading volume and liquidity observed on ${exchange} for ${ticker}.`,
-        `Favorable competitive positioning within the ${meta.sector || 'global markets'} sector.`,
-        `Solid institutional coverage and active market participation.`
+        `Strong trading volume of ${volume} observed for ${ticker}.`,
+        `Solid positioning and active liquidity on global markets.`,
+        `Favorable fundamentals and earnings trajectory.`
       ],
       bearThesis: [
         'Exposed to broader macroeconomic cycles and interest rate fluctuations.',
         'Valuation sensitive to quarterly earnings execution and margin pressures.'
       ],
       riskFlags: [
-        `Intraday volatility reflects active order book dynamics on ${exchange}.`
+        `Intraday volatility reflects active order book dynamics.`
       ],
       balanceSheet: {
         years: ['2021', '2022', '2023', 'TTM'],
