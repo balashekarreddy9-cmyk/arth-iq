@@ -1,12 +1,4 @@
-export interface FinancialStatementRow {
-  label: string;
-  values: string[];
-}
-
-export interface FinancialStatement {
-  years: string[];
-  rows: FinancialStatementRow[];
-}
+import { StockData } from '../types/stock';
 
 export interface StockData {
   ticker: string;
@@ -28,7 +20,16 @@ export interface StockData {
   bullThesis: string[];
   bearThesis: string[];
   riskFlags: string[];
-  balanceSheet: FinancialStatement;
-  incomeStatement: FinancialStatement;
-  cashFlow: FinancialStatement;
+  balanceSheet: {
+    years: string[];
+    rows: { label: string; values: string[] }[];
+  };
+  incomeStatement: {
+    years: string[];
+    rows: { label: string; values: string[] }[];
+  };
+  cashFlow: {
+    years: string[];
+    rows: { label: string; values: string[] }[];
+  };
 }
