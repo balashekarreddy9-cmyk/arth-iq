@@ -3,7 +3,8 @@ import { Header } from './components/Header';
 import { MetricCard } from './components/MetricCard';
 import { fetchStockData } from './services/api';
 import { StockData } from './types/stock';
-import { TrendingUp, ShieldAlert, Award, FileText, ArrowUpRight, ArrowDownRight, Layers, HelpCircle, Activity } from 'lucide-react';
+import { INSTITUTIONAL_METRIC_CATEGORIES } from './data/metrics';
+import { TrendingUp, ShieldAlert, Award, FileText, ArrowUpRight, ArrowDownRight, Layers, HelpCircle, Activity, BookOpen } from 'lucide-react';
 
 export function App() {
   const [currentTicker, setCurrentTicker] = useState('GOOGL');
@@ -12,7 +13,9 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [isBeginnerMode, setIsBeginnerMode] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'financials' | 'thesis'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'terminal' | 'financials' | 'thesis'>('overview');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const loadStock = async (ticker: string) => {
     setLoading(true);
@@ -31,6 +34,18 @@ export function App() {
   useEffect(() => {
     loadStock('GOOGL');
   }, []);
+
+  // Filter categories and metrics for the Institutional Terminal tab
+  const filteredCategories = INSTITUTIONAL_METRIC_CATEGORIES.map(category => ({
+    ...category,
+    metrics: category.metrics.filter(metric => 
+      metric.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      metric.beginnerDescription.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      metric.proDefinition.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  })).filter(category => 
+    selectedCategory === 'all' || category.id === selectedCategory
+  ).filter(category => category.metrics.length > 0);
 
   return (
     <div className={`min-h-screen font-sans ${isDarkMode ? 'bg-[#07090E] text-slate-100' : 'bg-slate-100 text-slate-900'}`}>
@@ -110,7 +125,8 @@ export function App() {
               {/* Navigation Tabs */}
               <div className="flex items-center gap-2 mt-8 border-t border-white/10 pt-4 overflow-x-auto">
                 {[
-                  { id: 'overview', label: '📊 Overview & Metrics', icon: TrendingUp },
+                  { id: 'overview', label: '📊 Overview & Summary', icon: TrendingUp },
+                  { id: 'terminal', label: '🏛️ Institutional Terminal (60+ Metrics)', icon: BookOpen },
                   { id: 'financials', label: '📑 Financial Statements', icon: FileText },
                   { id: 'thesis', label: '💡 Bull & Bear Thesis', icon: Award }
                 ].map((tab) => {
@@ -119,7 +135,7 @@ export function App() {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id as any)}
-                      className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 ${
+                      className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap ${
                         activeTab === tab.id
                           ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25'
                           : 'bg-slate-800/40 text-slate-400 hover:text-white hover:bg-slate-800/80'
@@ -228,7 +244,105 @@ export function App() {
               </div>
             )}
 
-            {/* TAB 2: FINANCIAL STATEMENTS */}
+            {/* TAB 2: INSTITUTIONAL TERMINAL (60+ METRICS) */}
+            {activeTab === 'terminal' && (
+              <div className="space-y-8 animate-fade-in">
+                
+                {/* Search & Category Filter Bar */}
+                <div className={`p-6 rounded-3xl border flex flex-col md:flex-row items-center justify-between gap-4 ${
+                  isDarkMode ? 'bg-slate-900/60 border-white/10' : 'bg-white border-slate-200'
+                }`}>
+                  <div className="w-full md:w-96">
+                    <input
+                      type="text"
+                      placeholder="Search any metric (e.g., P/E, ROIC, Debt, Beta)..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className={`w-full px-4 py-2.5 rounded-xl text-sm border outline-none font-medium transition-all ${
+                        isDarkMode 
+                          ? 'bg-slate-800/80 border-white/10 text-white placeholder-slate-500 focus:border-indigo-500' 
+                          : 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-indigo-600'
+                      }`}
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+                    <button
+                      onClick={() => setSelectedCategory('all')}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                        selectedCategory === 'all'
+                          ? 'bg-indigo-600 text-white shadow-md'
+                          : 'bg-slate-800/40 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      All Categories
+                    </button>
+                    {INSTITUTIONAL_METRIC_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        onClick={() => setSelectedCategory(cat.id)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                          selectedCategory === cat.id
+                            ? 'bg-indigo-600 text-white shadow-md'
+                            : 'bg-slate-800/40 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {cat.title.split(' ')[0]} {cat.title.split(' ')[1] || ''}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Categories & Metric Cards List */}
+                <div className="space-y-10">
+                  {filteredCategories.map((category) => (
+                    <div key={category.id} className="space-y-4">
+                      <div className="border-b border-white/10 pb-3">
+                        <h3 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+                          {category.title}
+                        </h3>
+                        <p className="text-xs text-slate-400 mt-1">{category.subtitle}</p>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {category.metrics.map((metric, idx) => (
+                          <div 
+                            key={idx}
+                            className={`p-5 rounded-2xl border transition-all hover:border-indigo-500/50 group flex flex-col justify-between ${
+                              isDarkMode ? 'bg-slate-900/40 border-white/10 hover:bg-slate-900/80' : 'bg-white border-slate-200 shadow-sm'
+                            }`}
+                          >
+                            <div className="space-y-3">
+                              <div className="flex items-start justify-between gap-2">
+                                <h4 className="font-bold text-sm text-slate-100 group-hover:text-indigo-400 transition-colors">
+                                  {metric.name}
+                                </h4>
+                                <span className="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                                  {metric.unit}
+                                </span>
+                              </div>
+
+                              <p className="text-xs text-slate-300 leading-relaxed">
+                                {isBeginnerMode ? metric.beginnerDescription : metric.proDefinition}
+                              </p>
+                            </div>
+
+                            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono">
+                              <span className="text-slate-500">{isBeginnerMode ? 'Beginner Mode' : 'Pro Analyst'}</span>
+                              <span className="text-emerald-400 font-bold">Active</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+              </div>
+            )}
+
+            {/* TAB 3: FINANCIAL STATEMENTS */}
             {activeTab === 'financials' && (
               <div className="space-y-8 animate-fade-in">
                 
@@ -325,7 +439,7 @@ export function App() {
               </div>
             )}
 
-            {/* TAB 3: THESIS & RISK */}
+            {/* TAB 4: THESIS & RISK */}
             {activeTab === 'thesis' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fade-in">
                 
