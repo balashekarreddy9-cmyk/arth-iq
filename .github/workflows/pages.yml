@@ -3,7 +3,7 @@ name: Deploy ArthIQ to GitHub Pages
 on:
   push:
     branches:
-      - feat/mvp-prd-and-scaffold
+      - main
 
 permissions:
   contents: read
