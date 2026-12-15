@@ -8,7 +8,12 @@ export interface MetricDefinition {
   importance: 'High' | 'Medium' | 'Core';
 }
 
-export const INSTITUTIONAL_METRIC_CATEGORIES = [
+export const INSTITUTIONAL_METRIC_CATEGORIES: {
+  id: string;
+  name: string;
+  description: string;
+  metrics: MetricDefinition[];
+}[] = [
   {
     id: 'store_size',
     name: 'Store Size & Scale',

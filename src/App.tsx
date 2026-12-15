@@ -4,7 +4,7 @@ import {
   Layers, Search, BookOpen, GraduationCap, BarChart3, HelpCircle, 
   ExternalLink, ArrowUpRight, ArrowDownRight, RefreshCw, AlertCircle
 } from 'lucide-react';
-import { INSTITUTIONAL_METRIC_CATEGORIES, InstitutionalMetric } from './data/metrics';
+import { INSTITUTIONAL_METRIC_CATEGORIES, type MetricDefinition } from './data/metrics';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<'calculator' | 'terminal'>('calculator');
@@ -22,8 +22,8 @@ export function App() {
       const filteredMetrics = cat.metrics.filter(m => {
         const matchesSearch = 
           m.name.toLowerCase().includes(terminalSearch.toLowerCase()) ||
-          m.key.toLowerCase().includes(terminalSearch.toLowerCase()) ||
-          m.beginnerDefinition.toLowerCase().includes(terminalSearch.toLowerCase()) ||
+          m.id.toLowerCase().includes(terminalSearch.toLowerCase()) ||
+          m.beginnerDescription.toLowerCase().includes(terminalSearch.toLowerCase()) ||
           m.proDefinition.toLowerCase().includes(terminalSearch.toLowerCase());
         
         const matchesCategory = selectedCategory === 'all' || cat.id === selectedCategory;
@@ -226,24 +226,23 @@ export function App() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {category.metrics.map((metric: InstitutionalMetric) => (
+                      {category.metrics.map((metric: MetricDefinition) => (
                         <div 
-                          key={metric.key}
+                          key={metric.id}
                           className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-xl p-5 transition-all flex flex-col justify-between shadow-sm hover:shadow-md"
                         >
                           <div>
                             <div className="flex items-start justify-between gap-2 mb-2">
                               <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                                {metric.key}
+                                {metric.id}
                               </span>
-                              <span className="text-xs text-slate-500">{metric.unit}</span>
                             </div>
 
                             <h4 className="text-sm font-semibold text-slate-200 mb-2">{metric.name}</h4>
 
                             {metricMode === 'beginner' ? (
                               <p className="text-xs text-slate-400 leading-relaxed mb-4">
-                                {metric.beginnerDefinition}
+                                {metric.beginnerDescription || 'No beginner description available.'}
                               </p>
                             ) : (
                               <div className="space-y-2 mb-4">
@@ -260,8 +259,8 @@ export function App() {
                           </div>
 
                           <div className="border-t border-slate-800/80 pt-3 mt-auto flex items-center justify-between text-[11px]">
-                            <span className="text-slate-500">Benchmark:</span>
-                            <span className="font-medium text-slate-300">{metric.institutionalBenchmark}</span>
+                            <span className="text-slate-500">Importance:</span>
+                            <span className="font-medium text-slate-300">{metric.importance}</span>
                           </div>
                         </div>
                       ))}
