@@ -118,17 +118,32 @@ export function App() {
         {/* TAB 2: INSTITUTIONAL TERMINAL (60+ METRICS) */}
         {activeTab === 'terminal' && (
           <div className="space-y-6">
+            {/* REDDY'S VERIFIED INSTITUTIONAL BANNER */}
+            <div className="bg-gradient-to-r from-cyan-950/80 via-blue-950/60 to-slate-900 border border-cyan-500/40 rounded-2xl p-6 shadow-2xl flex items-center justify-between">
+              <div className="flex items-center space-x-4">
+                <div className="p-3 bg-cyan-500/20 border border-cyan-500/40 rounded-xl text-cyan-400">
+                  <Building2 className="w-8 h-8" />
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-cyan-400 uppercase tracking-widest mb-1">
+                    🟢 ACTIVE LANDING VIEW • 60+ INSTITUTIONAL METRICS
+                  </div>
+                  <h2 className="text-2xl font-bold text-slate-100">
+                    Institutional Terminal & Metric Dictionary
+                  </h2>
+                  <p className="text-sm text-slate-300 mt-0.5">
+                    Live professional reference featuring valuation, profitability, leverage, cash flow, and solvency metrics for equity research.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* Terminal Header & Mode Toggle */}
             <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <div className="flex items-center space-x-2 text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-1">
-                  <span>Knowledge Base & Reference</span>
-                  <span>•</span>
-                  <span>Institutional Standards</span>
-                </div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-100">
-                  🏛️ Institutional Terminal & Metric Dictionary
-                </h2>
+                <h3 className="text-xl font-bold tracking-tight text-slate-100">
+                  Metric Reference & Glossary
+                </h3>
                 <p className="text-slate-400 text-sm mt-1">
                   Comprehensive reference guide for all {totalFilteredCount}+ financial metrics used by hedge funds and equity research analysts.
                 </p>
