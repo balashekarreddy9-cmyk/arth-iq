@@ -7,7 +7,8 @@ import {
 import { INSTITUTIONAL_METRIC_CATEGORIES, type MetricDefinition } from './data/metrics';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<'calculator' | 'terminal'>('calculator');
+  // SET INSTITUTIONAL TERMINAL AS THE DEFAULT LANDING TAB PER REDDY'S INSTRUCTION
+  const [activeTab, setActiveTab] = useState<'calculator' | 'terminal'>('terminal');
   const [metricMode, setMetricMode] = useState<'beginner' | 'pro'>('beginner');
   const [terminalSearch, setTerminalSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -56,18 +57,6 @@ export function App() {
 
           <nav className="flex items-center space-x-2">
             <button
-              onClick={() => setActiveTab('calculator')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
-                activeTab === 'calculator'
-                  ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
-              }`}
-            >
-              <BarChart3 className="w-4 h-4" />
-              <span>Valuation Calculator</span>
-            </button>
-
-            <button
               onClick={() => setActiveTab('terminal')}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
                 activeTab === 'terminal'
@@ -77,6 +66,18 @@ export function App() {
             >
               <BookOpen className="w-4 h-4 text-cyan-400" />
               <span>🏛️ Institutional Terminal (60+ Metrics)</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('calculator')}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
+                activeTab === 'calculator'
+                  ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+              }`}
+            >
+              <BarChart3 className="w-4 h-4" />
+              <span>Valuation Calculator</span>
             </button>
           </nav>
         </div>
