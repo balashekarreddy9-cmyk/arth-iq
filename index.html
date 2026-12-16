@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ArthIQ — Wealth Intelligence</title>
     <!-- Tailwind CSS CDN for Zero-Build-Step Static Hosting ($0 Budget) -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script> -->
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +70,7 @@
     </div>
 
     {/* Application Script: High-Precision Live/Cached Market Intelligence */}
-    <script type="text/babel">
+    <script type="module" src="/src/main.tsx">
       const { useState, useEffect } = React;
 
       const CACHE_TTL_MS = 15 * 60 * 1000;
